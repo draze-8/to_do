@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>قائمة المهام (To-Do)</title>
+  <style>
+    body {
+      font-family: "Cairo", sans-serif;
+      background: linear-gradient(45deg, #2c2d64);
+      color: #fff;
+      margin: 0;
+      padding: 0;
+    }
+
+    h2 {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .form {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px auto;
+      max-width: 500px;
+    }
+
+    .form input[type="text"] {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .todo-button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      background: #00aaff;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .todo-button:hover {
+      background: #0090dd;
+    }
+
+    .task-list {
+      max-width: 500px;
+      margin: auto;
+      padding: 0 10px;
+    }
+
+    .task {
+      background: #0f0f27;
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .done {
+      text-decoration: line-through;
+      color: #888;
+    }
+
+    .actions a {
+      color: #00ccff;
+      text-decoration: none;
+      margin-left: 10px;
+      cursor: pointer;
+    }
+
+    .actions a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>قائمة المهام</h2>
+
+  <form class="form" id="todoForm">
+    <input type="text" id="taskInput" placeholder="أدخل مهمة جديدة..." required>
+    <button class="todo-button" type="submit">إضافة</button>
+  </form>
+
+  <div class="task-list" id="taskList"></div>
+
+  <script>
+    const form = document.getElementById('todoForm');
+    const taskInput = document.getElementById('taskInput');
+    const taskList = document.getElementById('taskList');
+
+    // تحميل المهام من localStorage عند فتح الصفحة
+    let todos = JSON.parse(localStorage.getItem('todos')) || [];
+
+    // عرض المهام على الصفحة
+    function renderTodos() {
+      taskList.innerHTML = '';
+      todos.forEach((todo, index) => {
+        const div = document.createElement('div');
+        div.className = 'task';
+
+        const span = document.createElement('span');
+        span.textContent = todo.text;
+        if (todo.done) span.classList.add('done');
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        const doneLink = document.createElement('a');
+        doneLink.textContent = '✔';
+        doneLink.onclick = () => markDone(index);
+
+        const deleteLink = document.createElement('a');
+        deleteLink.textContent = '🗑';
+        deleteLink.onclick = () => deleteTask(index);
+
+        actions.appendChild(doneLink);
+        actions.appendChild(deleteLink);
+
+        div.appendChild(span);
+        div.appendChild(actions);
+        taskList.appendChild(div);
+      });
+    }
+
+    // إضافة مهمة جديدة
+    form.addEventListener('submit', function(e) {
+      e.preventDefault(); // 🔹 يمنع إعادة تحميل الصفحة
+      const task = taskInput.value.trim();
+      if (task !== '') {
+        todos.unshift({ text: task, done: false });
+        localStorage.setItem('todos', JSON.stringify(todos));
+        renderTodos();
+        taskInput.value = '';
+      }
+    });
+
+    // حذف مهمة
+    function deleteTask(index) {
+      todos.splice(index, 1);
+      localStorage.setItem('todos', JSON.stringify(todos));
+      renderTodos();
+    }
+
+    // تحديد كمكتملة
+    function markDone(index) {
+      todos[index].done = true;
+      localStorage.setItem('todos', JSON.stringify(todos));
+      renderTodos();
+    }
+
+    // أول تحميل
+    renderTodos();
+  </script>
+
+</body>
+</html>
